@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Flores con Música</title>
+  <style>
+    body {
+      margin: 0;
+      background: black;
+      overflow: hidden;
+    }
+    #mensaje {
+      position: absolute;
+      top: 20px;
+      width: 100%;
+      text-align: center;
+      color: white;
+      font-size: 22px;
+      font-family: "Segoe UI", sans-serif;
+      text-shadow: 0 0 8px white;
+    }
+    #playBtn {
+      position: absolute;
+      top: 60px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 10px 20px;
+      font-size: 18px;
+      border: none;
+      border-radius: 10px;
+      background: gold;
+      cursor: pointer;
+      display: none;
+    }
+    canvas {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div id="mensaje">🌻 Un pequeño gesto para una gran persona 🌻</div>
+  <button id="playBtn">▶ Reproducir música</button>
+  <canvas id="canvas"></canvas>
+
+  <!-- 🎶 Audio -->
+  <audio id="music" autoplay loop>
+    <source src="Enamorado.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    const music = document.getElementById("music");
+    const playBtn = document.getElementById("playBtn");
+
+    // Intentar reproducir automáticamente
+    document.addEventListener("DOMContentLoaded", () => {
+      music.play().catch(() => {
+        playBtn.style.display = "block"; // Mostrar botón si falla autoplay
+      });
+    });
+
+    playBtn.addEventListener("click", () => {
+      music.play();
+      playBtn.style.display = "none";
+    });
+
+    // ----------------- Estrellas -----------------
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    let stars = [];
+    function createStar() {
+      return {
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        size: Math.random() * 2,
+        speedX: Math.random() * 3 + 1,
+        speedY: Math.random() * 1.5 + 0.5
+      };
+    }
+    for (let i = 0; i < 50; i++) stars.push(createStar());
+
+    function drawStar(s) {
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+      ctx.fillStyle = "white";
+      ctx.fill();
+    }
+
+    // ----------------- Flor -----------------
+    function drawFlower(x, y, scale, swayOffset) {
+      ctx.save();
+      ctx.translate(x, y);
+      const sway = Math.sin(Date.now() * 0.001 + swayOffset) * 0.2;
+      ctx.rotate(sway);
+
+      // Tallo
+      let stemGradient = ctx.createLinearGradient(0, 0, 0, 120 * scale);
+      stemGradient.addColorStop(0, "#1a4d1a");
+      stemGradient.addColorStop(1, "#2e8b57");
+      ctx.fillStyle = stemGradient;
+      ctx.fillRect(-3 * scale, 0, 6 * scale, 120 * scale);
+
+      // Hojas
+      ctx.beginPath();
+      ctx.ellipse(-20 * scale, 60 * scale, 30 * scale, 15 * scale, Math.PI / 4, 0, Math.PI * 2);
+      ctx.fillStyle = "#228B22";
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(20 * scale, 80 * scale, 30 * scale, 15 * scale, -Math.PI / 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Pétalos
+      for (let i = 0; i < 12; i++) {
+        ctx.rotate(Math.PI / 6);
+        let petalGradient = ctx.createLinearGradient(0, 0, 50 * scale, 0);
+        petalGradient.addColorStop(0, "#FFD700");
+        petalGradient.addColorStop(1, "#FFA500");
+        ctx.beginPath();
+        ctx.ellipse(35 * scale, 0, 25 * scale, 15 * scale, 0, 0, Math.PI * 2);
+        ctx.fillStyle = petalGradient;
+        ctx.shadowBlur = 15;
+        ctx.shadowColor = "yellow";
+        ctx.fill();
+      }
+
+      // Centro
+      ctx.shadowBlur = 0;
+      let centerGradient = ctx.createRadialGradient(0, 0, 5 * scale, 0, 0, 25 * scale);
+      centerGradient.addColorStop(0, "#5a2d0c");
+      centerGradient.addColorStop(1, "#2e1a08");
+      ctx.beginPath();
+      ctx.arc(0, 0, 22 * scale, 0, Math.PI * 2);
+      ctx.fillStyle = centerGradient;
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    // ----------------- Animación -----------------
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "black";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = 0; i < stars.length; i++) {
+        let s = stars[i];
+        drawStar(s);
+        s.x += s.speedX;
+        s.y += s.speedY;
+        if (s.x > canvas.width || s.y > canvas.height) {
+          stars[i] = createStar();
+        }
+      }
+
+      drawFlower(canvas.width / 2 - 120, canvas.height - 200, 1.2, 0);
+      drawFlower(canvas.width / 2, canvas.height - 250, 1.5, 1);
+      drawFlower(canvas.width / 2 + 120, canvas.height - 200, 1.2, 2);
+      drawFlower(canvas.width / 2 - 60, canvas.height - 140, 0.9, 3);
+      drawFlower(canvas.width / 2 + 60, canvas.height - 140, 0.9, 4);
+
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  </script>
+</body>
+</html>
